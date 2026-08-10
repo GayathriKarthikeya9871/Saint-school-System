@@ -376,14 +376,14 @@ export const markTeacherAttendance = async (req, res) => {
     d.setUTCHours(0, 0, 0, 0);
 
     const existingRecord = await TeacherAttendance.findOne({ teacherId, date: d, session });
-    const adminId = req.admin ? req.admin._id : req.userId;
+    const fallbackAdminId = req.admin ? (req.admin._id || req.admin.id) : req.userId;
 
     if (existingRecord) {
       existingRecord.status = status;
-      existingRecord.markedBy = adminId;
+      existingRecord.markedBy = fallbackAdminId;
       await existingRecord.save();
     } else {
-      await TeacherAttendance.create({ teacherId, date: d, session, status, markedBy: adminId });
+      await TeacherAttendance.create({ teacherId, date: d, session, status, markedBy: fallbackAdminId });
     }
 
     res.status(200).json({ success: true, message: `Teacher ${session} attendance recorded.` });
