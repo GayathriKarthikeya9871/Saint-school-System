@@ -358,17 +358,14 @@ export const markTeacherAttendance = async (req, res) => {
     const { teacherId, date, status, session } = req.body;
     if (!teacherId || !date || !status || !session) return res.status(400).json({ success: false, message: "Required fields missing" });
 
-    // Enforce Indian Standard Time (IST) for server-side evaluation
-    const currentHour = parseInt(new Intl.NumberFormat('en-US', {
-      timeZone: 'Asia/Kolkata',
-      hour: 'numeric',
-      hour12: false
-    }).format(new Date()));
+    // Manually calculate IST hour from UTC to bypass Render server timezone limitations
+    const now = new Date();
+    const istHours = new Date(now.getTime() + (5.5 * 60 * 60 * 1000)).getUTCHours();
     
-    if (session === "FN" && currentHour < 8) {
+    if (session === "FN" && istHours < 8) {
       return res.status(403).json({ success: false, message: "Forenoon session not started. Available from 8:00 AM." });
     }
-    if (session === "AN" && currentHour < 12) {
+    if (session === "AN" && istHours < 12) {
       return res.status(403).json({ success: false, message: "Afternoon session not started. Available from 12:00 PM." });
     }
 

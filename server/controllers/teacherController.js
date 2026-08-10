@@ -122,18 +122,14 @@ export const markAttendance = async (req, res) => {
     const { date, attendanceData, grade, section, session } = req.body; 
     const teacherId = req.userId;
     
-    const now = new Date(); // Re-add now variable to prevent ReferenceError
-    // Enforce Indian Standard Time (IST) for server-side evaluation
-    const currentHour = parseInt(new Intl.NumberFormat('en-US', {
-      timeZone: 'Asia/Kolkata',
-      hour: 'numeric',
-      hour12: false
-    }).format(now));
+    // Manually calculate IST hour from UTC to bypass Render server timezone limitations
+    const now = new Date();
+    const istHours = new Date(now.getTime() + (5.5 * 60 * 60 * 1000)).getUTCHours();
     
-    if (session === "FN" && currentHour < 8) {
+    if (session === "FN" && istHours < 8) {
       return res.status(403).json({ success: false, message: "Forenoon session not started yet. Available from 8:00 AM." });
     }
-    if (session === "AN" && currentHour < 12) {
+    if (session === "AN" && istHours < 12) {
       return res.status(403).json({ success: false, message: "Afternoon session not started yet. Available from 12:00 PM." });
     }
 
