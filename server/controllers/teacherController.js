@@ -122,8 +122,12 @@ export const markAttendance = async (req, res) => {
     const { date, attendanceData, grade, section, session } = req.body; 
     const teacherId = req.userId;
     
-    const now = new Date();
-    const currentHour = now.getHours();
+    // Enforce Indian Standard Time (IST) for server-side evaluation
+    const currentHour = parseInt(new Intl.NumberFormat('en-US', {
+      timeZone: 'Asia/Kolkata',
+      hour: 'numeric',
+      hour12: false
+    }).format(new Date()));
     
     if (session === "FN" && currentHour < 8) {
       return res.status(403).json({ success: false, message: "Forenoon session not started yet. Available from 8:00 AM." });
